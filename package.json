@@ -1,0 +1,30 @@
+{
+  "name": "specimen-scientific-name-parser",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Extract scientific name candidates and authorship from label text.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mush-dot-com/specimen-scientific-name-parser.git"
+  },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "*.d.ts",
+    "examples/basic.mjs",
+    "README.ja.md",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
