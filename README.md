@@ -7,7 +7,7 @@ Extract scientific name candidates and authorship from label text.
 ## Install and use
 
 ```sh
-npm install https://github.com/mush-dot-com/specimen-scientific-name-parser/archive/refs/tags/v0.1.0.tar.gz
+npm install https://github.com/mush-dot-com/specimen-scientific-name-parser/archive/refs/tags/v0.1.1.tar.gz
 ```
 
 ```js

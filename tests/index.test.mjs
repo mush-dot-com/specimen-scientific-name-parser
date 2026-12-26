@@ -201,3 +201,46 @@ test("emoji, fullwidth, and CRLF with authored hybrid preserve exact UTF-16 span
   assert.equal(hits[1].raw, "Papilio machaon");
   assert.equal(hits[1].status, "parsed");
 });
+test("issue #1: trailing hybrid marker stays in a single review span", () => {
+  for (const s of [
+    "Carabus auratus ×",
+    "Carabus auratus Linnaeus, 1758 ×",
+    "Carabus auratus (Example, 1901) ×",
+    "Carabus auratus x",
+  ]) {
+    const h = one(s);
+    assert.equal(h.raw, s, s);
+    assert.equal(h.status, "review", s);
+    assert.equal(h.value, null, s);
+    assert.deepEqual(h.warnings, ["UNSUPPORTED_HYBRID"], s);
+    assert.deepEqual(h.alternatives, [], s);
+  }
+
+  for (const sep of ["; ", "\r\n"]) {
+    const hits = check("Carabus auratus ×" + sep + "Papilio machaon");
+    assert.equal(hits.length, 2, JSON.stringify(sep));
+    assert.equal(hits[0].raw, "Carabus auratus ×");
+    assert.equal(hits[0].status, "review");
+    assert.deepEqual(hits[0].warnings, ["UNSUPPORTED_HYBRID"]);
+    assert.equal(hits[1].raw, "Papilio machaon");
+    assert.equal(hits[1].status, "parsed");
+  }
+
+  const role = one("Carabus auratus × leg. A. Example");
+  assert.equal(role.raw, "Carabus auratus ×");
+  assert.equal(role.status, "review");
+  assert.deepEqual(role.warnings, ["UNSUPPORTED_HYBRID"]);
+
+  const complete = one("Carabus auratus × Carabus testaceus");
+  assert.equal(complete.status, "review");
+  assert.deepEqual(complete.warnings, ["UNSUPPORTED_HYBRID"]);
+
+  const uni = "📌e\u0301\r\nＣａｒａｂｕｓ　ａｕｒａｔｕｓ　×\r\nPapilio machaon";
+  const uh = check(uni);
+  assert.equal(uh.length, 2);
+  assert.equal(uh[0].raw, "Ｃａｒａｂｕｓ　ａｕｒａｔｕｓ　×");
+  assert.equal(uh[0].status, "review");
+  assert.deepEqual(uh[0].warnings, ["UNSUPPORTED_HYBRID"]);
+  assert.equal(uh[1].raw, "Papilio machaon");
+  assert.equal(uh[1].status, "parsed");
+});

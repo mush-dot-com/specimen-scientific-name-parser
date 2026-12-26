@@ -27,6 +27,7 @@ const CITATION = AUTHOR + String.raw`(?:[ \t]*,[ \t]*|[ \t]+)\d{4}(?![\p{L}\p{M}
 const SUSPECT_AUTHORITY = new RegExp("^" + SEP + "(" + AUTHOR + ")(?:[ \\t]*,[ \\t]*[0-9?]+[a-z]?|[ \\t]*\\([0-9?]+\\)|(?=[ \\t]*(?:$|[;|\\r\\n])))", "u");
 const COMPOSITE_AUTHOR = new RegExp("^" + SEP + AUTHOR + SEP + "(?:in|ex|et[ \\t]+al\\.)" + "(?:" + SEP + SURNAME + ")?(?:[ \\t]*,[ \\t]*\\d{4})?", "u");
 const HYBRID_TAIL = new RegExp("^" + SEP + "(?:×|x)" + SEP + "(?:(?<genus>[A-Z][a-z]+|[A-Z]\\.)" + SEP + ")?(?:(?:cf\\.|aff\\.)" + SEP + ")?(?<species>spp?\\.|" + EPITHET + ")" + END, "u");
+const TRAILING_HYBRID = new RegExp("^" + SEP + "(?:×(?![\\p{Script=Latin}\\p{M}\\d_-])|x(?=[ \\t]*(?:$|[;|\\r\\n])))", "u");
 const AUTHORSHIP = new RegExp("^[ \\t]+(?:\\((" + CITATION + ")\\)|(" + CITATION + "))", "u");
 const BARE_THIRD = new RegExp("^" + SEP + "(" + EPITHET + ")" + END, "u");
 // These are prose separators rather than epithets in the offline prototype.
@@ -122,6 +123,13 @@ export function parseScientificNames(text) {
       end += hybrid[0].length;
       end = consumeRank(folded, end).end;
       end = consumeAuthorship(folded, text, end, false).end;
+    }
+
+    // Preserve a dangling hybrid marker in review rather than confirming only the first parent.
+    const dangling = TRAILING_HYBRID.exec(folded.slice(end));
+    if (dangling) {
+      warning ??= "UNSUPPORTED_HYBRID";
+      end += dangling[0].length;
     }
 
     head.lastIndex = end;
